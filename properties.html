@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>properties</title>
+
+</head>
+<!-- Property Listings Section Start -->
+<style>
+    /* Section Scoped Styles */
+    .properties-section {
+        padding: 60px 5%;
+        background-color: #f4f7f6;
+        /* Calming light grey */
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .section-header h2 {
+        font-size: 2.5rem;
+        color: #1a2a6c;
+        /* Navy Blue */
+    }
+
+    .property-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+    }
+
+    /* Property Card Styling */
+    .property-card {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+        position: relative;
+    }
+
+    .property-card:hover {
+        transform: translateY(-10px);
+    }
+
+    .property-image {
+        position: relative;
+        height: 220px;
+    }
+
+    .property-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Verified Badge */
+    .status-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: #27ae60;
+        /* Success Green */
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .property-details {
+        padding: 20px;
+    }
+
+    .property-price {
+        color: #27ae60;
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .property-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .property-location {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+    }
+
+    /* Specs Icons Row */
+    .property-specs {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+        margin-bottom: 20px;
+    }
+
+    .spec-item {
+        color: #555;
+        font-size: 0.85rem;
+    }
+
+    .spec-item i {
+        color: #1a2a6c;
+        margin-right: 5px;
+    }
+
+    /* Buttons */
+    .view-btn {
+        display: block;
+        text-align: center;
+        background: #1a2a6c;
+        color: white;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 6px;
+        font-weight: bold;
+        transition: background 0.3s;
+    }
+
+    .view-btn:hover {
+        background: #0f1a45;
+    }
+
+    header {
+        padding: 1rem 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+    }
+
+    .logo img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .logo span {
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: var(--primary);
+    }
+</style>
+<header>
+    <a href="#" class="logo">
+        <img src="https://i.pinimg.com/736x/f2/28/e9/f228e9ab0a72f761604a7719f5c52514.jpg" alt="Logo">
+        <span>SAINT DA VENDOR PROPERTIES & AUTO</span>
+    </a>
+</header>
+<div class="properties-section">
+    <div class="section-header">
+        <h2>Available Properties</h2>
+        <p>Explore verified homes and land across the country.</p>
+    </div>
+
+    <div class="property-grid">
+        <!-- Example Property 1: House -->
+        <div class="property-card">
+            <div class="property-image">
+                <span class="status-badge">Verified</span>
+                <img src="https://images.nigeriapropertycentre.com/properties/images/2299407/0666746e29362f-5-bedroom-fully-detached-contemporary-home-detached-duplexes-for-sale-lekki-lagos.jpg"
+                    alt="Luxury Villa">
+            </div>
+            <div class="property-details">
+                <p class="property-price">₦120,000,000</p>
+                <h3 class="property-title">Luxury 5-Bedroom Detached Duplex</h3>
+                <p class="property-location"><i class="fas fa-map-marker-alt"></i> Guzape District, Abuja</p>
+
+                <div class="property-specs">
+                    <div class="spec-item"><i class="fas fa-bed"></i> 5 Beds</div>
+                    <div class="spec-item"><i class="fas fa-bath"></i> 4 Baths</div>
+                    <div class="spec-item"><i class="fas fa-expand"></i> 650 sqm</div>
+                </div>
+
+                <a href="#" class="view-btn">View Details</a>
+            </div>
+        </div>
+
+        <!-- Example Property 2: Land -->
+        <div class="property-card">
+            <div class="property-image">
+                <span class="status-badge">Certified</span>
+                <img src="https://thumbs.dreamstime.com/b/empty-dry-land-plot-housing-construction-project-empty-dry-land-plot-housing-construction-project-215653641.jpg"
+                    alt="Land Plot">
+            </div>
+            <div class="property-details">
+                <p class="property-price">₦15,500,000</p>
+                <h3 class="property-title">Dry Land (Full Plot)</h3>
+                <p class="property-location"><i class="fas fa-map-marker-alt"></i> Ibeju-Lekki, Lagos</p>
+
+                <div class="property-specs">
+                    <div class="spec-item"><i class="fas fa-vector-square"></i> 600 sqm</div>
+                    <div class="spec-item"><i class="fas fa-file-contract"></i> C of O</div>
+                    <div class="spec-item"><i class="fas fa-road"></i> Gated Area</div>
+                </div>
+
+                <a href="#" class="view-btn">View Location</a>
+            </div>
+        </div>
+
+        <!-- Example Property 3: Apartment -->
+        <div class="property-card">
+            <div class="property-image">
+                <span class="status-badge">Verified</span>
+                <img src="https://cyprus101.com/wp-content/uploads/2023/10/1-New-Apartments-in-Yeroskipou-Paphos-Property-hs1037.webp"
+                    alt="Modern Apartment">
+            </div>
+            <div class="property-details">
+                <p class="property-price">₦45,000,000</p>
+                <h3 class="property-title">Modern 3-Bedroom Apartment</h3>
+                <p class="property-location"><i class="fas fa-map-marker-alt"></i> Port Harcourt, Rivers</p>
+
+                <div class="property-specs">
+                    <div class="spec-item"><i class="fas fa-bed"></i> 3 Beds</div>
+                    <div class="spec-item"><i class="fas fa-bath"></i> 3 Baths</div>
+                    <div class="spec-item"><i class="fas fa-building"></i> Top Floor</div>
+                </div>
+
+                <a href="#" class="view-btn">View Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Property Listings Section End -->

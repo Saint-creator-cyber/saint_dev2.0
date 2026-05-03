@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Map Site</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        /* CSS styling */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            height: 100vh;
+            /* Full screen height */
+            width: 100%;
+        }
+
+        .map-title {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="map-title">My Interactive Map</div>
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // Initialize map
+        var map = L.map('map').setView([6.5244, 3.3792], 10); // Lagos coordinates
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Add a marker
+        var marker = L.marker([6.5244, 3.3792]).addTo(map);
+        marker.bindPopup("<b>Hello!</b><br>This is Lagos.").openPopup();
+
+        // Add a circle
+        var circle = L.circle([6.5, 3.4], {
+            color: 'blue',
+            fillColor: '#30f',
+            fillOpacity: 0.3,
+            radius: 5000
+        }).addTo(map);
+        circle.bindPopup("A circle around Lagos");
+
+        // Add a polygon
+        var polygon = L.polygon([
+            [6.55, 3.35],
+            [6.57, 3.37],
+            [6.53, 3.39]
+        ]).addTo(map);
+        polygon.bindPopup("A polygon area");
+    </script>
+</body>
+
+</html>

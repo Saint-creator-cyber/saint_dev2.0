@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced To-Do Pro + Deadlines</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #1c1e21;
+            --accent: #6c63ff;
+            --border: #ddd;
+            --item-bg: #f8f9fa;
+            --overdue: #ff4757;
+            --upcoming: #2ed573;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #18191a;
+            --card-bg: #242526;
+            --text-color: #e4e6eb;
+            --border: #3e4042;
+            --item-bg: #3a3b3c;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        input,
+        select {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            outline: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #search-bar {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            border-style: dashed;
+        }
+
+        #todo-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .todo-item {
+            background: var(--item-bg);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: grab;
+            border-left: 5px solid var(--accent);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .todo-item.dragging {
+            opacity: 0.4;
+        }
+
+        .todo-item.overdue {
+            border-left-color: var(--overdue);
+        }
+
+        .todo-item.upcoming {
+            border-left-color: var(--upcoming);
+        }
+
+        .item-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .item-details {
+            display: flex;
+            gap: 10px;
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .category-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--accent);
+            color: white;
+        }
+
+        .status-tag {
+            font-weight: bold;
+        }
+
+        .overdue .status-tag {
+            color: var(--overdue);
+        }
+
+        .upcoming .status-tag {
+            color: var(--upcoming);
+        }
+
+        .task-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            font-size: 12px;
+            padding: 5px 10px;
+            align-self: flex-end;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h2>Task Master Pro</h2>
+            <button id="theme-toggle" style="background:none; font-size: 20px;">🌙</button>
+        </header>
+
+        <div class="controls">
+            <input type="text" id="search-bar" placeholder="🔍 Search tasks...">
+            <div class="input-group">
+                <input type="text" id="todo-input" class="full-width" placeholder="Task name...">
+                <select id="category-input">
+                    <option value="Work">Work</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Urgent">Urgent</option>
+                </select>
+                <input type="date" id="date-input">
+                <button id="add-btn" class="full-width">Add Task</button>
+            </div>
+        </div>
+        <ul id="todo-list"></ul>
+    </div>
+
+    <script>
+        const elements = {
+            input: document.getElementById('todo-input'),
+            category: document.getElementById('category-input'),
+            date: document.getElementById('date-input'),
+            list: document.getElementById('todo-list'),
+            btn: document.getElementById('add-btn'),
+            theme: document.getElementById('theme-toggle'),
+            search: document.getElementById('search-bar')
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            elements.theme.textContent = theme === 'light' ? '🌙' : '☀️';
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            elements.date.value = tomorrow.toISOString().split('T')[0];
+            loadTasks();
+        });
+
+        elements.theme.addEventListener('click', () => {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const newTheme = isLight ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            elements.theme.textContent = isLight ? '☀️' : '🌙';
+            localStorage.setItem('theme', newTheme);
+        });
+
+        function getStatus(deadline) {
+            const today = new Date().setHours(0, 0, 0, 0);
+            const due = new Date(deadline).setHours(0, 0, 0, 0);
+            if (due < today) return { class: 'overdue', text: 'OVERDUE' };
+            if (due === today) return { class: 'upcoming', text: 'DUE TODAY' };
+            return { class: '', text: `Due: ${deadline}` };
+        }
+
+        function createTaskElement(text, category, date) {
+            const status = getStatus(date);
+            const li = document.createElement('li');
+            li.className = `todo-item ${status.class}`;
+            li.draggable = true;
+            li.innerHTML = `
+            <div class="item-main">
+                <span class="task-text">${text}</span>
+                <button class="delete-btn">✕</button>
+            </div>
+            <div class="item-details">
+                <span class="category-tag">${category}</span>
+                <span class="status-tag">${status.text}</span>
+            </div>
+        `;
+
+            li.addEventListener('dragstart', () => li.classList.add('dragging'));
+            li.addEventListener('dragend', () => { li.classList.remove('dragging'); saveTasks(); });
+            li.querySelector('.delete-btn').addEventListener('click', () => { li.remove(); saveTasks(); });
+            elements.list.appendChild(li);
+        }
+
+        function addTask() {
+            if (!elements.input.value.trim() || !elements.date.value) return;
+            createTaskElement(elements.input.value, elements.category.value, elements.date.value);
+            saveTasks();
+            elements.input.value = '';
+        }
+
+        elements.search.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.todo-item').forEach(item => {
+                const match = item.querySelector('.task-text').innerText.toLowerCase().includes(term);
+                item.classList.toggle('hidden', !match);
+            });
+        });
+
+        elements.list.addEventListener('dragover', e => {
+            e.preventDefault();
+            const dragging = document.querySelector('.dragging');
+            const afterElement = [...elements.list.querySelectorAll('.todo-item:not(.dragging)')].reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = e.clientY - box.top - box.height / 2;
+                return (offset < 0 && offset > closest.offset) ? { offset, element: child } : closest;
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+            afterElement ? elements.list.insertBefore(dragging, afterElement) : elements.list.appendChild(dragging);
+        });
+
+        function saveTasks() {
+            const tasks = [...document.querySelectorAll('.todo-item')].map(item => ({
+                text: item.querySelector('.task-text').innerText,
+                category: item.querySelector('.category-tag').innerText,
+                date: item.querySelector('.status-tag').innerText.replace('Due: ', '').replace('OVERDUE', '').replace('DUE TODAY', elements.date.value) // Simplified for demo
+            }));
+            localStorage.setItem('tasks_v2', JSON.stringify(tasks));
+        }
+
+        function loadTasks() {
+            const tasks = JSON.parse(localStorage.getItem('tasks_v2')) || [];
+            tasks.forEach(t => createTaskElement(t.text, t.category, t.date));
+        }
+
+        elements.btn.addEventListener('click', addTask);
+    </script>
+</body>
+
+</html>

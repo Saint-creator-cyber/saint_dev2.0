@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON-WAVE // AI BEATMAKER</title>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-pink: #ff007a;
+            --bg-black: #050508;
+            --glass: rgba(255, 255, 255, 0.04);
+        }
+
+        body {
+            background-color: var(--bg-black);
+            background-image: radial-gradient(circle at center, #1a1a2e 0%, #050508 100%);
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #studio-shell {
+            margin: auto;
+            width: 95vw;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 12px;
+            display: grid;
+            grid-template-rows: 60px 1fr auto 180px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 1);
+        }
+
+        header {
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .sys-title {
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--neon-blue);
+        }
+
+        /* Sequencer Grid */
+        .sequencer-container {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid #222;
+        }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 5px;
+        }
+
+        .step {
+            height: 30px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .step.active {
+            background: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .step.playing {
+            border-color: #fff;
+            transform: scale(1.1);
+        }
+
+        .work-area {
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #scrolling-waveform {
+            width: 100%;
+            height: 100%;
+        }
+
+        .bottom-rack {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .pad-grid {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cyber-btn {
+            flex: 1;
+            background: var(--glass);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 10px;
+            padding: 15px 0;
+            transition: 0.1s;
+        }
+
+        .cyber-btn.ai-gen {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+            font-weight: bold;
+        }
+
+        .cyber-btn.ai-gen:hover {
+            background: rgba(255, 0, 122, 0.1);
+        }
+
+        .mixer-group {
+            border-left: 1px solid #333;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        input[type=range] {
+            accent-color: var(--neon-blue);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="studio-shell">
+        <header>
+            <div class="sys-title">VIBE_OS // AI GENERATOR</div>
+            <div style="display:flex; gap:10px;">
+                <button class="cyber-btn" onclick="startEngine()" style="padding: 0 20px; border-radius: 20px;">INIT
+                    CORE</button>
+                <button class="cyber-btn" id="play-pause" onclick="toggleSequencer()"
+                    style="padding: 0 20px; border-radius: 20px;">▶ START BEAT</button>
+            </div>
+        </header>
+
+        <div class="work-area">
+            <canvas id="scrolling-waveform"></canvas>
+        </div>
+
+        <div class="sequencer-container">
+            <div style="font-size: 10px; margin-bottom: 10px; color: #666;">DRUM_SEQUENCER (KICK)</div>
+            <div class="step-grid" id="kick-grid"></div>
+        </div>
+
+        <div class="bottom-rack">
+            <div>
+                <div class="pad-grid">
+                    <button class="cyber-btn ai-gen" onclick="generateBeat('trap')">GENERATE TRAP</button>
+                    <button class="cyber-btn ai-gen" onclick="generateBeat('house')">GENERATE HOUSE</button>
+                    <button class="cyber-btn" onmousedown="playTone(150, 'kick')">MANUAL KICK</button>
+                </div>
+                <div id="midi-status" style="font-size: 10px; color: #444; margin-top: 10px;">AI READY_TO_COMPOSER...
+                </div>
+            </div>
+
+            <div class="mixer-group">
+                <label style="font-size: 10px;">BPM: <span id="bpm-val">120</span></label>
+                <input type="range" id="bpm-slider" min="60" max="180" value="120">
+                <div id="db-fill" style="width:0%; height:4px; background:var(--neon-blue); margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx, masterGain, analyser, waveData = [];
+        let currentStep = 0, isPlaying = false, bpm = 120;
+        const kickPattern = new Array(16).fill(false);
+
+        // 1. Setup Grid
+        const kickGrid = document.getElementById('kick-grid');
+        for (let i = 0; i < 16; i++) {
+            const step = document.createElement('div');
+            step.className = 'step';
+            step.onclick = () => { kickPattern[i] = !kickPattern[i]; step.classList.toggle('active'); };
+            kickGrid.appendChild(step);
+        }
+
+        // 2. AI Beat Generation Logic
+        function generateBeat(style) {
+            const steps = document.querySelectorAll('.step');
+            kickPattern.fill(false);
+            steps.forEach(s => s.classList.remove('active'));
+
+            if (style === 'house') {
+                [0, 4, 8, 12].forEach(i => activateStep(i, steps));
+                document.getElementById('bpm-slider').value = 124;
+            } else if (style === 'trap') {
+                [0, 3, 6, 8, 10, 13].forEach(i => activateStep(i, steps));
+                document.getElementById('bpm-slider').value = 140;
+            }
+            bpm = document.getElementById('bpm-slider').value;
+            document.getElementById('bpm-val').innerText = bpm;
+        }
+
+        function activateStep(i, elements) {
+            kickPattern[i] = true;
+            elements[i].classList.add('active');
+        }
+
+        // 3. Audio Engine
+        function startEngine() {
+            if (audioCtx) return;
+            audioCtx = new AudioContext();
+            masterGain = audioCtx.createGain();
+            analyser = audioCtx.createAnalyser();
+            masterGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            requestAnimationFrame(render);
+            runSequencer();
+        }
+
+        function playTone(freq, type) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            g.gain.setValueAtTime(1, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.connect(g); g.connect(masterGain);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function runSequencer() {
+            if (isPlaying && kickPattern[currentStep]) playTone(150, 'kick');
+
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(s => s.classList.remove('playing'));
+            steps[currentStep].classList.add('playing');
+
+            currentStep = (currentStep + 1) % 16;
+            setTimeout(runSequencer, (60000 / bpm) / 4); // 16th notes
+        }
+
+        function toggleSequencer() {
+            isPlaying = !isPlaying;
+            document.getElementById('play-pause').innerText = isPlaying ? "■ STOP BEAT" : "▶ START BEAT";
+        }
+
+        // 4. Visualizer
+        function render() {
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            analyser.getByteTimeDomainData(data);
+            let val = 0;
+            for (let i = 0; i < data.length; i++) val += Math.abs(data[i] - 128);
+            const avg = val / data.length;
+            document.getElementById('db-fill').style.width = (avg * 5) + "%";
+            waveData.push(avg);
+            if (waveData.length > 800) waveData.shift();
+
+            const canvas = document.getElementById('scrolling-waveform');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = 'var(--neon-blue)';
+            ctx.beginPath();
+            waveData.forEach((d, i) => {
+                const h = (d / 20) * canvas.height;
+                ctx.moveTo(i, (canvas.height / 2) - h / 2);
+                ctx.lineTo(i, (canvas.height / 2) + h / 2);
+            });
+            ctx.stroke();
+            requestAnimationFrame(render);
+        }
+
+        document.getElementById('bpm-slider').oninput = (e) => {
+            bpm = e.target.value;
+            document.getElementById('bpm-val').innerText = bpm;
+        };
+    </script>
+</body>
+
+</html>

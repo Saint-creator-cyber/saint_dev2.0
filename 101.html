@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AccountMarket — Buy & Sell Digital Accounts (Prototype)</title>
+    <meta name="description"
+        content="Prototype marketplace for social & gaming accounts. Front-end only: login, signup, dashboard, menu, marketplace, cart." />
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --card: #0f1724;
+            --text: #e6eef8;
+            --muted: #9aa7b8;
+            --accent: #60a5fa;
+            --accent-2: #2563eb;
+            --danger: #ff6b6b;
+            --radius: 12px;
+            --container: 1100px;
+            --shadow: 0 12px 40px rgba(2, 6, 23, 0.6);
+            --gap: 1rem;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, Segoe UI, Roboto, Arial;
+            background: transparent;
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.45;
+            overflow-x: hidden;
+        }
+
+        /* Canvas background container */
+        #bg-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: -10;
+            display: block;
+            pointer-events: none;
+            overflow: hidden;
+            box-shadow: inset 0 60px 120px rgba(0, 0, 0, 0.6);
+        }
+
+        canvas#bg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.5) inset;
+            filter: drop-shadow(0 8px 30px rgba(0, 0, 0, 0.6));
+        }
+
+        .container {
+            max-width: var(--container);
+            margin: 0 auto;
+            padding: 1.25rem
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: linear-gradient(180deg, rgba(15, 20, 28, 0.6), rgba(10, 12, 16, 0.4));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(6px);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            max-width: var(--container);
+            margin: 0 auto;
+            padding: 0.75rem 1.25rem
+        }
+
+        .logo {
+            font-weight: 800;
+            color: var(--accent-2);
+            text-decoration: none;
+            font-size: 1.15rem
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center
+        }
+
+        .nav a {
+            color: var(--muted);
+            text-decoration: none;
+            padding: 0.45rem 0.7rem;
+            border-radius: 8px
+        }
+
+        .nav a:hover {
+            background: rgba(96, 165, 250, 0.06);
+            color: var(--text)
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #071026;
+            padding: 0.55rem 0.9rem;
+            border-radius: 8px;
+            border: 0;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 700
+        }
+
+        .btn.ghost {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid rgba(96, 165, 250, 0.12)
+        }
+
+        .btn.small {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.9rem
+        }
+
+        /* Hero */
+        .hero {
+            padding: 3rem 0
+        }
+
+        .hero-inner {
+            max-width: 900px
+        }
+
+        .hero h1 {
+            margin: 0 0 0.5rem;
+            font-size: clamp(1.6rem, 3.2vw, 2.4rem)
+        }
+
+        .lead {
+            color: var(--muted);
+            margin: 0 0 1rem
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap
+        }
+
+        /* Features */
+        .features {
+            padding: 1.5rem 0
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            padding: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow)
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--text)
+        }
+
+        /* Note */
+        .note {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.03), rgba(99, 102, 241, 0.01));
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            color: var(--muted)
+        }
+
+        /* Auth */
+        .auth-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 2.5rem 0
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 520px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            padding: 1.25rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow)
+        }
+
+        .auth-card h2 {
+            margin: 0 0 0.5rem
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-top: 0.75rem;
+            color: var(--muted)
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-top: 0.25rem;
+            background: transparent;
+            color: var(--text)
+        }
+
+        .error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            height: 1.1rem;
+            margin-top: 0.25rem
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap
+        }
+
+        .status {
+            margin-top: 0.5rem;
+            color: var(--muted)
+        }
+
+        /* Dashboard */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 1rem;
+            padding: 1.5rem 0
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 84px;
+            align-self: start
+        }
+
+        .menu {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow)
+        }
+
+        .menu h3 {
+            margin: 0 0 0.5rem;
+            color: var(--text)
+        }
+
+        .menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0
+        }
+
+        .menu li {
+            margin: 0.35rem 0
+        }
+
+        .menu a {
+            display: block;
+            padding: 0.55rem;
+            border-radius: 8px;
+            color: var(--muted);
+            text-decoration: none
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: rgba(96, 165, 250, 0.06);
+            color: var(--text)
+        }
+
+        .content {
+            padding: 0
+        }
+
+        .content-header {
+            margin-bottom: 1rem
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem
+        }
+
+        .listing-card {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0.005))
+        }
+
+        .listing-meta {
+            flex: 1
+        }
+
+        .listing-badge {
+            background: var(--accent-2);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem
+        }
+
+        .muted-small {
+            color: var(--muted);
+            font-size: 0.95rem
+        }
+
+        /* Marketplace */
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem
+        }
+
+        .market-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem
+        }
+
+        .market-card h4 {
+            margin: 0
+        }
+
+        .market-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        /* Cart */
+        .cart-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.02)
+        }
+
+        /* Footer */
+        .site-footer {
+            padding: 1rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            color: var(--muted)
+        }
+
+        /* Small screens */
+        @media (max-width:900px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .market-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .app-grid {
+                grid-template-columns: 1fr
+            }
+
+            .sidebar {
+                position: static
+            }
+        }
+
+        @media (max-width:640px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .market-grid {
+                grid-template-columns: 1fr
+            }
+
+            .nav {
+                display: none
+            }
+
+            .hero {
+                padding: 2rem 0
+            }
+
+            .header-inner {
+                padding: 0.5rem 1rem
+            }
+        }
+
+        /* Utility */
+        .hidden {
+            display: none
+        }
+
+        .center {
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .small-muted {
+            font-size: 0.9rem;
+            color: var(--muted)
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.02);
+            font-weight: 700
+        }
+
+        .toast {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            background: #071026;
+            color: white;
+            padding: 0.6rem 0.9rem;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.6);
+            display: none;
+            z-index: 60
+        }
+
+        .toast.show {
+            display: block
+        }
+
+        a:focus,
+        button:focus,
+        input:focus {
+            outline: 3px solid rgba(96, 165, 250, 0.18);
+            outline-offset: 2px
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Animated background canvas -->
+    <div id="bg-wrap" aria-hidden="true">
+        <canvas id="bg"></canvas>
+    </div>
+
+    <header class="site-header" role="banner">
+        <div class="header-inner">
+            <a class="logo" href="#/">AccountMarket</a>
+            <nav class="nav" role="navigation" aria-label="Main">
+                <a href="#/" id="homeLink">Home</a>
+                <a href="#/market" id="navMarket">Marketplace</a>
+                <a href="#/cart" id="navCart">Cart (<span id="cartCount">0</span>)</a>
+                <a href="#/login" class="btn small" id="navLogin">Login</a>
+                <a href="#/signup" class="btn ghost small" id="navSignup">Sign up</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="app" role="main" tabindex="-1">
+        <!-- Home -->
+        <section id="route-home" class="route container" aria-hidden="false">
+            <div class="hero">
+                <div class="hero-inner">
+                    <h1>Secure prototype marketplace for digital accounts</h1>
+                    <p class="lead">Browse categories, manage listings, and learn how a professional marketplace should
+                        operate. This is a front-end prototype only — no payments or escrow implemented.</p>
+                    <div class="hero-cta">
+                        <a class="btn" href="#/signup" id="ctaSignup">Create an account</a>
+                        <a class="btn ghost" href="#/login" id="ctaLogin">Sign in</a>
+                    </div>
+                </div>
+            </div>
+
+            <section class="features container">
+                <h2>What we showcase</h2>
+                <div class="grid" style="margin-top:0.75rem">
+                    <article class="card">
+                        <h3>Social accounts</h3>
+                        <p>Facebook, Instagram, X, TikTok, Gmail, WhatsApp numbers — each listing should include
+                            verification notes and seller history.</p>
+                    </article>
+                    <article class="card">
+                        <h3>Gaming accounts</h3>
+                        <p>Free Fire, CODM, PUBG, and more. Listings include rank, skins, linked email, and screenshots.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <h3>Marketplace essentials</h3>
+                        <p>Escrow, KYC, dispute resolution, and clear policies are required before real transactions.
+                            This prototype focuses on UI and flows.</p>
+                    </article>
+                </div>
+
+                <div class="note container" style="margin-top:1rem">
+                    <strong>Compliance reminder</strong>
+                    <p class="small-muted" style="margin:0.5rem 0 0">Selling or transferring accounts may violate
+                        platform terms or local laws. Use this prototype only for lawful, compliant scenarios and
+                        consult legal counsel before operating a real marketplace.</p>
+                </div>
+            </section>
+        </section>
+
+        <!-- Marketplace -->
+        <section id="route-market" class="route container hidden" aria-hidden="true">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:1rem 0">
+                <h2>Marketplace</h2>
+                <div class="small-muted">Browse all available accounts. Click a card to view details.</div>
+            </div>
+            <div id="marketGrid" class="market-grid"></div>
+        </section>
+
+        <!-- Cart -->
+        <section id="route-cart" class="route container hidden" aria-hidden="true">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:1rem 0">
+                <h2>Your Cart</h2>
+                <div class="small-muted" id="cartSummary"></div>
+            </div>
+            <div id="cartList" class="cart-list"></div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;justify-content:flex-end">
+                <button id="checkoutBtn" class="btn">Checkout</button>
+                <button id="clearCartBtn" class="btn ghost">Clear cart</button>
+            </div>
+        </section>
+
+        <!-- Account detail (uses query param ?id=) -->
+        <section id="route-account" class="route container hidden" aria-hidden="true">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:1rem 0">
+                <h2 id="accountTitle">Account</h2>
+                <div class="small-muted" id="accountPrice"></div>
+            </div>
+            <div id="accountDetail" class="panel">
+                <!-- populated dynamically -->
+            </div>
+        </section>
+
+        <!-- Login -->
+        <section id="route-login" class="route container hidden" aria-hidden="true">
+            <div class="auth-wrap">
+                <div class="auth-card" role="form" aria-labelledby="loginTitle">
+                    <h2 id="loginTitle">Sign in</h2>
+                    <form id="loginForm" novalidate>
+                        <label for="loginEmail">Email</label>
+                        <input id="loginEmail" name="email" type="email" autocomplete="email" required />
+                        <div class="error" id="loginEmailError"></div>
+
+                        <label for="loginPassword">Password</label>
+                        <input id="loginPassword" name="password" type="password" autocomplete="current-password"
+                            required minlength="6" />
+                        <div class="error" id="loginPasswordError"></div>
+
+                        <div class="actions">
+                            <button type="submit" class="btn">Login</button>
+                            <a class="btn ghost" href="#/signup">Create account</a>
+                        </div>
+                        <p id="loginStatus" class="status" aria-live="polite"></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Signup -->
+        <section id="route-signup" class="route container hidden" aria-hidden="true">
+            <div class="auth-wrap">
+                <div class="auth-card" role="form" aria-labelledby="signupTitle">
+                    <h2 id="signupTitle">Create an account</h2>
+                    <form id="signupForm" novalidate>
+                        <label for="fullName">Full name</label>
+                        <input id="fullName" name="name" type="text" autocomplete="name" required minlength="2" />
+                        <div class="error" id="nameError"></div>
+
+                        <label for="signupEmail">Email</label>
+                        <input id="signupEmail" name="email" type="email" autocomplete="email" required />
+                        <div class="error" id="emailError"></div>
+
+                        <label for="signupPassword">Password</label>
+                        <input id="signupPassword" name="password" type="password" autocomplete="new-password" required
+                            minlength="6" />
+                        <div class="error" id="passwordError"></div>
+
+                        <div class="actions">
+                            <button type="submit" class="btn">Sign up</button>
+                            <a class="btn ghost" href="#/login">Already have an account</a>
+                        </div>
+                        <p id="signupStatus" class="status" aria-live="polite"></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard (SPA view) -->
+        <section id="route-dashboard" class="route hidden" aria-hidden="true">
+            <div class="container app-grid" role="application" aria-label="Dashboard">
+                <aside class="sidebar" aria-label="Sidebar">
+                    <nav class="menu" aria-labelledby="menuTitle">
+                        <h3 id="menuTitle">Menu</h3>
+                        <ul>
+                            <li><a href="#/dashboard#overview" data-target="overview" class="active">Overview</a></li>
+                            <li><a href="#/dashboard#listings" data-target="listings">Listings</a></li>
+                            <li><a href="#/dashboard#sell" data-target="sell">Sell an account</a></li>
+                            <li><a href="#/dashboard#orders" data-target="orders">Orders</a></li>
+                            <li><a href="#/dashboard#messages" data-target="messages">Messages</a></li>
+                            <li><a href="#/dashboard#settings" data-target="settings">Settings</a></li>
+                            <li><a href="#/dashboard#help" data-target="help">Help & Compliance</a></li>
+                        </ul>
+                    </nav>
+                    <div style="height:12px"></div>
+                    <div class="menu" aria-hidden="false">
+                        <h3>Account</h3>
+                        <p id="userNameSmall" style="margin:0 0 0.5rem;font-weight:700"></p>
+                        <p class="small-muted" id="userEmailSmall" style="margin:0 0 0.75rem"></p>
+                        <div style="display:flex;gap:0.5rem">
+                            <button id="logoutBtn" class="btn small">Logout</button>
+                            <button id="toHome" class="btn ghost small">Home</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <section class="content" aria-live="polite">
+                    <header class="content-header">
+                        <h2 id="userGreeting">Welcome</h2>
+                        <p class="muted" id="userEmail"></p>
+                    </header>
+
+                    <section id="overview" class="panel">
+                        <h3>Overview</h3>
+                        <p>This dashboard is a control center. From here you can browse listings, create a new listing
+                            to sell an account, manage orders, and communicate with buyers and sellers. Payment and
+                            escrow are not implemented in this prototype.</p>
+                        <div style="margin-top:1rem">
+                            <div class="listing-card" style="margin-bottom:0.6rem">
+                                <div class="listing-meta">
+                                    <div style="display:flex;gap:0.6rem;align-items:center">
+                                        <div class="listing-badge">Social</div>
+                                        <div style="font-weight:800">Instagram account — 25k followers</div>
+                                    </div>
+                                    <div class="muted-small" style="margin-top:0.4rem">Linked email: gmail.com • Age: 4
+                                        years • Verification: screenshot provided</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div style="font-weight:800;color:var(--accent-2)">₦12,500</div>
+                                    <div class="small-muted" style="margin-top:0.4rem">Seller: 4.9 ★</div>
+                                </div>
+                            </div>
+
+                            <div class="listing-card">
+                                <div class="listing-meta">
+                                    <div style="display:flex;gap:0.6rem;align-items:center">
+                                        <div class="listing-badge">Game</div>
+                                        <div style="font-weight:800">PUBG — Level 70, skins included</div>
+                                    </div>
+                                    <div class="muted-small" style="margin-top:0.4rem">Linked email: hotmail.com • Rank:
+                                        Ace • Items: 12 skins</div>
+                                </div>
+                                <div style="text-align:right">
+                                    <div style="font-weight:800;color:var(--accent-2)">₦18,000</div>
+                                    <div class="small-muted" style="margin-top:0.4rem">Seller: 4.7 ★</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="listings" class="panel hidden">
+                        <h3>Listings</h3>
+                        <p>Listings will show account type, platform, rank/age, included assets, seller rating, and
+                            verification status. A professional marketplace includes images, screenshots, and seller
+                            history.</p>
+                    </section>
+
+                    <section id="sell" class="panel hidden">
+                        <h3>Sell an account</h3>
+                        <p>To sell, provide accurate metadata: platform, account age, linked email, included items,
+                            screenshots, and a clear price. Include proof of ownership and follow platform transfer
+                            rules.</p>
+
+                        <form id="sellForm" style="margin-top:0.75rem">
+                            <label for="platform">Platform</label>
+                            <select id="platform" required>
+                                <option value="">Select platform</option>
+                                <option>Instagram</option>
+                                <option>Facebook</option>
+                                <option>X (Twitter)</option>
+                                <option>TikTok</option>
+                                <option>WhatsApp Number</option>
+                                <option>Gmail</option>
+                                <option>Free Fire</option>
+                                <option>PUBG</option>
+                                <option>CODM</option>
+                                <option>Other</option>
+                            </select>
+
+                            <label for="title">Listing title</label>
+                            <input id="title" type="text" placeholder="Short descriptive title" required />
+
+                            <label for="price">Price (NGN)</label>
+                            <input id="price" type="number" min="0" placeholder="e.g., 15000" required />
+
+                            <label for="details">Details & proof notes</label>
+                            <textarea id="details" rows="4"
+                                placeholder="Describe included items, linked email, screenshots, and proof"
+                                required></textarea>
+
+                            <div class="actions">
+                                <button type="submit" class="btn">Create listing (mock)</button>
+                                <button type="reset" class="btn ghost">Reset</button>
+                            </div>
+                            <p id="sellStatus" class="status"></p>
+                        </form>
+                    </section>
+
+                    <section id="orders" class="panel hidden">
+                        <h3>Orders</h3>
+                        <p>Orders should include escrow status, payment confirmation, delivery steps, and dispute
+                            resolution. Integrate a trusted payment provider and escrow service before going live.</p>
+                        <div id="ordersList" style="margin-top:0.75rem"></div>
+                    </section>
+
+                    <section id="messages" class="panel hidden">
+                        <h3>Messages</h3>
+                        <p>Secure messaging between buyer and seller with attachments and timestamps. Keep logs for
+                            dispute resolution.</p>
+                    </section>
+
+                    <section id="settings" class="panel hidden">
+                        <h3>Settings</h3>
+                        <p>Profile, security (2FA), notification preferences, and KYC verification options belong here.
+                        </p>
+                    </section>
+
+                    <section id="help" class="panel hidden">
+                        <h3>Help & Compliance</h3>
+                        <p>Provide clear policies, terms of service, prohibited items, and a compliance center.
+                            Encourage users to confirm transfers are allowed by the originating platform.</p>
+                    </section>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; <span id="year"></span> AccountMarket. Prototype only.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        /* =========================
+           Background: moving glowing black dots
+           ========================= */
+        (function initBackground() {
+            const canvas = document.getElementById('bg');
+            const ctx = canvas.getContext('2d');
+            let w = canvas.width = innerWidth;
+            let h = canvas.height = innerHeight;
+            const DPR = Math.max(1, window.devicePixelRatio || 1);
+            canvas.width = w * DPR;
+            canvas.height = h * DPR;
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            ctx.scale(DPR, DPR);
+
+            const PARTICLE_COUNT = Math.max(18, Math.floor((w * h) / 90000));
+            const particles = [];
+
+            function rand(min, max) { return Math.random() * (max - min) + min; }
+
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                particles.push({
+                    x: rand(0, w),
+                    y: rand(0, h),
+                    r: rand(2, 8),
+                    vx: rand(-0.15, 0.15),
+                    vy: rand(-0.05, 0.05),
+                    glow: rand(6, 28),
+                    alpha: rand(0.25, 0.9),
+                    phase: rand(0, Math.PI * 2),
+                    speedFactor: rand(0.2, 1.2)
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                const g = ctx.createLinearGradient(0, 0, w, h);
+                g.addColorStop(0, 'rgba(6,8,12,0.6)');
+                g.addColorStop(1, 'rgba(2,4,6,0.8)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
+
+                for (const p of particles) {
+                    p.x += p.vx * p.speedFactor;
+                    p.y += p.vy * p.speedFactor + Math.sin((Date.now() / 2000) + p.phase) * 0.02;
+                    if (p.x < -50) p.x = w + 50;
+                    if (p.x > w + 50) p.x = -50;
+                    if (p.y < -50) p.y = h + 50;
+                    if (p.y > h + 50) p.y = -50;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.fillStyle = 'rgba(0,0,0,' + (p.alpha * 0.9) + ')';
+                    ctx.shadowBlur = p.glow;
+                    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.beginPath();
+                    const halo = ctx.createRadialGradient(p.x, p.y, p.r * 0.2, p.x, p.y, p.r + p.glow * 1.2);
+                    halo.addColorStop(0, 'rgba(255,255,255,' + (0.02 * p.alpha) + ')');
+                    halo.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = halo;
+                    ctx.fillRect(p.x - p.r - p.glow * 1.2, p.y - p.r - p.glow * 1.2, (p.r + p.glow * 1.2) * 2, (p.r + p.glow * 1.2) * 2);
+                }
+
+                requestAnimationFrame(draw);
+            }
+
+            draw();
+
+            window.addEventListener('resize', () => {
+                w = canvas.width = innerWidth;
+                h = canvas.height = innerHeight;
+                canvas.width = w * DPR;
+                canvas.height = h * DPR;
+                canvas.style.width = w + 'px';
+                canvas.style.height = h + 'px';
+                ctx.scale(DPR, DPR);
+            });
+        })();
+
+        /* =========================
+           SPA, Auth, Marketplace, Cart
+           ========================= */
+        (function () {
+            const ROUTES = {
+                '/': 'route-home',
+                '/market': 'route-market',
+                '/cart': 'route-cart',
+                '/account': 'route-account',
+                '/login': 'route-login',
+                '/signup': 'route-signup',
+                '/dashboard': 'route-dashboard'
+            };
+
+            const USERS_KEY = 'am_users_spa_v3';
+            const SESSION_KEY = 'am_session_spa_v3';
+            const LISTINGS_KEY = 'am_listings_v3';
+            const CART_KEY = 'am_cart_v3';
+            const ORDERS_KEY = 'am_orders_v3';
+
+            function $(id) { return document.getElementById(id); }
+            function showToast(msg, ms = 2500) {
+                const t = $('toast');
+                t.textContent = msg;
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), ms);
+            }
+            function nowYear() { $('year').textContent = new Date().getFullYear(); }
+            nowYear();
+
+            function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; } }
+            function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+            function setSession(email) { localStorage.setItem(SESSION_KEY, email); }
+            function clearSession() { localStorage.removeItem(SESSION_KEY); }
+            function getSession() { return localStorage.getItem(SESSION_KEY); }
+
+            function getListings() { try { return JSON.parse(localStorage.getItem(LISTINGS_KEY) || '[]'); } catch { return []; } }
+            function saveListings(list) { localStorage.setItem(LISTINGS_KEY, JSON.stringify(list)); }
+
+            function getCart() { try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; } }
+            function saveCart(c) { localStorage.setItem(CART_KEY, JSON.stringify(c)); updateCartCount(); }
+
+            function getOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch { return []; } }
+            function saveOrders(o) { localStorage.setItem(ORDERS_KEY, JSON.stringify(o)); }
+
+            // seed sample listings if none
+            function seedListings() {
+                const existing = getListings();
+                if (existing.length) return;
+                const sample = [
+                    { id: 'L1', type: 'Social', platform: 'Instagram', title: 'Instagram — 25k followers', price: 12500, linked: 'gmail.com', age: '4 years', features: ['25,000 followers', 'Verified email', 'Screenshots included'], seller: 'seller_anna', rating: 4.9, createdAt: Date.now() },
+                    { id: 'L2', type: 'Game', platform: 'PUBG', title: 'PUBG — Level 70, skins included', price: 18000, linked: 'hotmail.com', age: '3 years', features: ['Level 70', '12 skins', 'Rank: Ace'], seller: 'gamer_bob', rating: 4.7, createdAt: Date.now() },
+                    { id: 'L3', type: 'Social', platform: 'Facebook', title: 'Facebook — aged account, active', price: 8000, linked: 'yahoo.com', age: '6 years', features: ['Old account', 'Verified phone', 'No bans'], seller: 'seller_carl', rating: 4.5, createdAt: Date.now() },
+                    { id: 'L4', type: 'Email', platform: 'Gmail', title: 'Gmail — aged, recovery set', price: 4000, linked: 'gmail.com', age: '5 years', features: ['Recovery set', 'No suspicious activity'], seller: 'mail_sam', rating: 4.6, createdAt: Date.now() },
+                    { id: 'L5', type: 'Game', platform: 'Free Fire', title: 'Free Fire — Elite pass, skins', price: 15000, linked: 'outlook.com', age: '2 years', features: ['Elite pass', 'Rare skins included'], seller: 'ff_seller', rating: 4.8, createdAt: Date.now() }
+                ];
+                saveListings(sample);
+            }
+            seedListings();
+
+            // Routing helpers
+            function parsePath() {
+                const hash = location.hash.replace(/^#/, '') || '/';
+                const [pathPart, anchor] = hash.split('#');
+                const [path, query] = pathPart.split('?');
+                const params = {};
+                if (query) {
+                    query.split('&').forEach(q => {
+                        const [k, v] = q.split('=');
+                        if (k) params[k] = decodeURIComponent(v || '');
+                    });
+                }
+                return { path: path || '/', anchor: anchor || '', params };
+            }
+
+            function showRoute(routeId, anchor, params) {
+                document.querySelectorAll('.route').forEach(r => {
+                    if (r.id === routeId) { r.classList.remove('hidden'); r.setAttribute('aria-hidden', 'false'); }
+                    else { r.classList.add('hidden'); r.setAttribute('aria-hidden', 'true'); }
+                });
+                if (routeId === 'route-dashboard') {
+                    const session = getSession();
+                    if (!session) {
+                        showToast('Please sign in to access the dashboard');
+                        location.hash = '#/login';
+                        return;
+                    }
+                    initDashboard();
+                }
+                if (routeId === 'route-market') renderMarket();
+                if (routeId === 'route-cart') renderCart();
+                if (routeId === 'route-account') renderAccount(params.id);
+                document.getElementById('app')?.focus();
+            }
+
+            function router() {
+                const { path, anchor, params } = parsePath();
+                const routeId = ROUTES[path] || 'route-home';
+                showRoute(routeId, anchor, params);
+                refreshHeader();
+            }
+
+            window.addEventListener('hashchange', router);
+            window.addEventListener('load', router);
+
+            /* -------------------------
+               Signup (redirect to login after success)
+               ------------------------- */
+            const signupForm = $('signupForm');
+            if (signupForm) {
+                signupForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    clearErrors(['nameError', 'emailError', 'passwordError'], 'signupStatus');
+                    const name = signupForm.name?.value?.trim();
+                    const email = signupForm.email?.value?.trim()?.toLowerCase();
+                    const password = signupForm.password?.value;
+                    let ok = true;
+                    if (!name || name.length < 2) { showError('nameError', 'Enter your full name'); ok = false; }
+                    if (!validateEmail(email)) { showError('emailError', 'Enter a valid email'); ok = false; }
+                    if (!password || password.length < 6) { showError('passwordError', 'Password must be 6+ characters'); ok = false; }
+                    const users = getUsers();
+                    if (users.find(u => u.email === email)) { showError('emailError', 'Email already registered'); ok = false; }
+                    if (!ok) { $('signupStatus').textContent = 'Please fix the errors above.'; return; }
+                    users.push({ name, email, password, createdAt: new Date().toISOString() });
+                    saveUsers(users);
+                    $('signupStatus').textContent = 'Account created. Redirecting to login…';
+                    setTimeout(() => { location.hash = '#/login'; }, 800);
+                });
+            }
+
+            /* -------------------------
+               Login (require registered email and correct password)
+               ------------------------- */
+            const loginForm = $('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    clearErrors(['loginEmailError', 'loginPasswordError'], 'loginStatus');
+                    const email = loginForm.email?.value?.trim()?.toLowerCase();
+                    const password = loginForm.password?.value;
+                    let ok = true;
+                    if (!validateEmail(email)) { showError('loginEmailError', 'Enter a valid email'); ok = false; }
+                    if (!password) { showError('loginPasswordError', 'Enter your password'); ok = false; }
+                    if (!ok) { $('loginStatus').textContent = 'Please fix the errors above.'; return; }
+                    const users = getUsers();
+                    const user = users.find(u => u.email === email);
+                    if (!user) {
+                        showError('loginEmailError', 'Email not registered');
+                        $('loginStatus').textContent = 'No account found with that email.';
+                        return;
+                    }
+                    if (user.password !== password) {
+                        showError('loginPasswordError', 'Incorrect password');
+                        $('loginStatus').textContent = 'Invalid credentials.';
+                        return;
+                    }
+                    setSession(email);
+                    $('loginStatus').textContent = 'Login successful. Redirecting…';
+                    setTimeout(() => { location.hash = '#/dashboard'; }, 600);
+                });
+            }
+
+            /* -------------------------
+               Marketplace rendering & actions
+               ------------------------- */
+            function renderMarket() {
+                const grid = $('marketGrid');
+                grid.innerHTML = '';
+                const listings = getListings();
+                if (!listings.length) {
+                    grid.innerHTML = '<div class="small-muted">No listings available.</div>';
+                    return;
+                }
+                listings.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'market-card';
+                    card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="listing-badge">${escapeHtml(item.type)}</div>
+                <h4 style="margin:6px 0">${escapeHtml(item.title)}</h4>
+                <div class="muted-small">${escapeHtml(item.platform)} • ${escapeHtml(item.age)} • Seller: ${escapeHtml(item.seller)}</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-weight:800;color:var(--accent-2)">₦${Number(item.price).toLocaleString()}</div>
+                <div class="small-muted" style="margin-top:6px">${item.rating} ★</div>
+              </div>
+            </div>
+            <div style="flex:1">
+              <p class="small-muted" style="margin:8px 0 0">${escapeHtml(item.features.slice(0, 3).join(' • '))}</p>
+            </div>
+            <div class="market-actions">
+              <div style="display:flex;gap:0.5rem">
+                <button class="btn btn-buy" data-id="${item.id}">Buy now</button>
+                <button class="btn ghost btn-cart" data-id="${item.id}">Add to cart</button>
+              </div>
+              <a href="#/account?id=${encodeURIComponent(item.id)}" class="small-muted">View details</a>
+            </div>
+          `;
+                    grid.appendChild(card);
+                });
+
+                // wire buttons
+                document.querySelectorAll('.btn-cart').forEach(b => {
+                    b.addEventListener('click', (ev) => {
+                        const id = b.getAttribute('data-id');
+                        addToCart(id);
+                    });
+                });
+                document.querySelectorAll('.btn-buy').forEach(b => {
+                    b.addEventListener('click', (ev) => {
+                        const id = b.getAttribute('data-id');
+                        buyNow(id);
+                    });
+                });
+            }
+
+            /* -------------------------
+               Account detail page
+               ------------------------- */
+            function renderAccount(id) {
+                const detail = $('accountDetail');
+                const title = $('accountTitle');
+                const priceEl = $('accountPrice');
+                if (!id) {
+                    title.textContent = 'Account not found';
+                    detail.innerHTML = '<p class="small-muted">Missing account id.</p>';
+                    return;
+                }
+                const listings = getListings();
+                const item = listings.find(x => x.id === id);
+                if (!item) {
+                    title.textContent = 'Account not found';
+                    detail.innerHTML = '<p class="small-muted">This listing may have been sold or removed.</p>';
+                    return;
+                }
+                title.textContent = item.title;
+                priceEl.textContent = '₦' + Number(item.price).toLocaleString();
+                detail.innerHTML = `
+          <div style="display:flex;gap:1rem;align-items:flex-start">
+            <div style="flex:1">
+              <p class="small-muted">Platform: <strong>${escapeHtml(item.platform)}</strong></p>
+              <p class="small-muted">Type: <strong>${escapeHtml(item.type)}</strong></p>
+              <p class="small-muted">Age: <strong>${escapeHtml(item.age)}</strong></p>
+              <p class="small-muted">Linked: <strong>${escapeHtml(item.linked)}</strong></p>
+              <p class="small-muted">Seller: <strong>${escapeHtml(item.seller)}</strong> • Rating: ${item.rating} ★</p>
+              <h4 style="margin-top:0.6rem">Features</h4>
+              <ul>
+                ${item.features.map(f => `<li class="small-muted">${escapeHtml(f)}</li>`).join('')}
+              </ul>
+              <div style="margin-top:0.8rem;display:flex;gap:0.5rem">
+                <button id="accountBuy" class="btn">Buy now</button>
+                <button id="accountAdd" class="btn ghost">Add to cart</button>
+                <a href="#/sell" class="small-muted" style="align-self:center;margin-left:8px">Sell similar</a>
+              </div>
+            </div>
+          </div>
+        `;
+                $('accountBuy').addEventListener('click', () => buyNow(item.id));
+                $('accountAdd').addEventListener('click', () => addToCart(item.id));
+            }
+
+            /* -------------------------
+               Cart functions
+               ------------------------- */
+            function updateCartCount() {
+                const count = getCart().length;
+                $('cartCount').textContent = count;
+                const summary = count ? `${count} item(s)` : 'Cart is empty';
+                $('cartSummary') && ($('cartSummary').textContent = summary);
+            }
+
+            function renderCart() {
+                const list = $('cartList');
+                list.innerHTML = '';
+                const cart = getCart();
+                if (!cart.length) {
+                    list.innerHTML = '<div class="small-muted">Your cart is empty.</div>';
+                    updateCartCount();
+                    return;
+                }
+                const listings = getListings();
+                let total = 0;
+                cart.forEach(id => {
+                    const item = listings.find(l => l.id === id);
+                    if (!item) return;
+                    total += Number(item.price);
+                    const row = document.createElement('div');
+                    row.className = 'cart-item';
+                    row.innerHTML = `
+            <div>
+              <div style="font-weight:800">${escapeHtml(item.title)}</div>
+              <div class="small-muted">${escapeHtml(item.platform)} • Seller: ${escapeHtml(item.seller)}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:800;color:var(--accent-2)">₦${Number(item.price).toLocaleString()}</div>
+              <div style="margin-top:6px;display:flex;gap:0.4rem;justify-content:flex-end">
+                <button class="btn ghost btn-remove" data-id="${item.id}">Remove</button>
+              </div>
+            </div>
+          `;
+                    list.appendChild(row);
+                });
+                const totalRow = document.createElement('div');
+                totalRow.style.marginTop = '0.8rem';
+                totalRow.style.textAlign = 'right';
+                totalRow.innerHTML = `<div style="font-weight:800">Total: ₦${Number(total).toLocaleString()}</div>`;
+                list.appendChild(totalRow);
+
+                document.querySelectorAll('.btn-remove').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const id = b.getAttribute('data-id');
+                        removeFromCart(id);
+                        renderCart();
+                    });
+                });
+                updateCartCount();
+            }
+
+            function addToCart(id) {
+                const listings = getListings();
+                const item = listings.find(l => l.id === id);
+                if (!item) { showToast('Listing not found'); return; }
+                const cart = getCart();
+                if (cart.includes(id)) { showToast('Already in cart'); return; }
+                cart.push(id);
+                saveCart(cart);
+                showToast('Added to cart');
+                updateCartCount();
+            }
+
+            function removeFromCart(id) {
+                let cart = getCart();
+                cart = cart.filter(x => x !== id);
+                saveCart(cart);
+                showToast('Removed from cart');
+                updateCartCount();
+            }
+
+            function clearCart() {
+                saveCart([]);
+                showToast('Cart cleared');
+                renderCart();
+            }
+
+            /* -------------------------
+               Buy flow (mock)
+               ------------------------- */
+            function buyNow(id) {
+                const session = getSession();
+                if (!session) {
+                    showToast('Please sign in to buy');
+                    setTimeout(() => location.hash = '#/login', 300);
+                    return;
+                }
+                const listings = getListings();
+                const item = listings.find(l => l.id === id);
+                if (!item) { showToast('Listing not available'); return; }
+                // create mock order
+                const orders = getOrders();
+                const order = {
+                    id: 'O' + Date.now(),
+                    listingId: item.id,
+                    title: item.title,
+                    price: item.price,
+                    buyer: session,
+                    seller: item.seller,
+                    createdAt: new Date().toISOString(),
+                    status: 'Completed (mock)'
+                };
+                orders.push(order);
+                saveOrders(orders);
+                // remove listing from marketplace (simulate sold)
+                const remaining = listings.filter(l => l.id !== id);
+                saveListings(remaining);
+                // remove from cart if present
+                const cart = getCart().filter(x => x !== id);
+                saveCart(cart);
+                showToast('Purchase successful (mock). Order created.');
+                // if on market page, re-render
+                renderMarket();
+                renderCart();
+                // if on dashboard orders panel, refresh
+                if (location.hash.startsWith('#/dashboard')) {
+                    renderOrdersInDashboard();
+                }
+            }
+
+            /* -------------------------
+               Sell (public) - create listing
+               ------------------------- */
+            // Public sell route: reuse dashboard sell form by exposing '#/sell' route to show signup/login if not logged in
+            // We'll add a simple route handler: if user navigates to '#/sell' show dashboard sell panel if logged in, else redirect to login.
+            // For convenience, also allow creating listing from dashboard sell form (already present).
+            // Bind dashboard sell form submission to create listing
+            function bindSellForm() {
+                const sellForm = $('sellForm');
+                if (!sellForm) return;
+                if (sellForm._bound) return;
+                sellForm._bound = true;
+                sellForm.addEventListener('submit', (ev) => {
+                    ev.preventDefault();
+                    const platform = $('platform').value;
+                    const title = $('title').value.trim();
+                    const price = $('price').value;
+                    const details = $('details').value.trim();
+                    if (!platform || !title || !price || !details) {
+                        $('sellStatus').textContent = 'Please complete all fields.';
+                        return;
+                    }
+                    const session = getSession();
+                    if (!session) {
+                        showToast('Please sign in to create a listing');
+                        location.hash = '#/login';
+                        return;
+                    }
+                    const listings = getListings();
+                    const newListing = {
+                        id: 'L' + Date.now(),
+                        type: platform.match(/Free Fire|PUBG|CODM|Game/i) ? 'Game' : 'Social',
+                        platform,
+                        title,
+                        price: Number(price),
+                        linked: 'Not provided',
+                        age: 'Not specified',
+                        features: details.split('\n').map(s => s.trim()).filter(Boolean),
+                        seller: session.split('@')[0] || session,
+                        rating: 4.5,
+                        createdAt: Date.now()
+                    };
+                    listings.unshift(newListing);
+                    saveListings(listings);
+                    $('sellStatus').textContent = 'Listing submitted (mock). It will appear in the marketplace.';
+                    setTimeout(() => { $('sellStatus').textContent = ''; location.hash = '#/market'; }, 900);
+                });
+            }
+
+            /* -------------------------
+               Dashboard: orders rendering
+               ------------------------- */
+            function renderOrdersInDashboard() {
+                const orders = getOrders().filter(o => o.buyer === getSession() || o.seller === (getSession()?.split('@')[0] || ''));
+                const container = $('ordersList');
+                if (!container) return;
+                if (!orders.length) { container.innerHTML = '<div class="small-muted">No orders yet.</div>'; return; }
+                container.innerHTML = orders.map(o => `
+          <div style="padding:0.6rem;border-radius:8px;background:rgba(255,255,255,0.01);margin-bottom:0.5rem">
+            <div style="display:flex;justify-content:space-between">
+              <div><strong>${escapeHtml(o.title)}</strong><div class="small-muted">Order ${escapeHtml(o.id)}</div></div>
+              <div style="text-align:right">₦${Number(o.price).toLocaleString()}<div class="small-muted">${escapeHtml(o.status)}</div></div>
+            </div>
+          </div>
+        `).join('');
+            }
+
+            /* -------------------------
+               Dashboard init
+               ------------------------- */
+            function initDashboard() {
+                const session = getSession();
+                const users = getUsers();
+                const user = users.find(u => u.email === session) || { name: session, email: session };
+                $('userGreeting').textContent = `Welcome, ${user.name || user.email}`;
+                $('userEmail').textContent = user.email || '';
+                $('userNameSmall').textContent = user.name || '';
+                $('userEmailSmall').textContent = user.email || '';
+                $('logoutBtn')?.addEventListener('click', () => {
+                    clearSession();
+                    showToast('Logged out');
+                    setTimeout(() => location.hash = '#/', 300);
+                });
+                $('toHome')?.addEventListener('click', () => { location.hash = '#/'; });
+
+                document.querySelectorAll('.menu a').forEach(a => {
+                    a.addEventListener('click', (ev) => {
+                        ev.preventDefault();
+                        const target = a.getAttribute('data-target');
+                        activateMenuAnchor(target);
+                        location.hash = '#/dashboard#' + target;
+                    });
+                });
+
+                bindSellForm();
+                renderOrdersInDashboard();
+            }
+
+            function activateMenuAnchor(target) {
+                ['overview', 'listings', 'sell', 'orders', 'messages', 'settings', 'help'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+                const panel = document.getElementById(target);
+                if (panel) panel.classList.remove('hidden');
+                document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('active', a.getAttribute('data-target') === target));
+            }
+
+            /* -------------------------
+               Helpers & header behavior
+               ------------------------- */
+            function validateEmail(email) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
+            }
+            function showError(id, text) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            }
+            function clearErrors(ids, statusId) {
+                ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
+                if (statusId) { const s = document.getElementById(statusId); if (s) s.textContent = ''; }
+            }
+
+            function refreshHeader() {
+                const session = getSession();
+                const navLogin = $('navLogin');
+                const navSignup = $('navSignup');
+                const ctaLogin = $('ctaLogin');
+                const ctaSignup = $('ctaSignup');
+                const navCart = $('navCart');
+                if (session) {
+                    if (navLogin) { navLogin.textContent = 'Dashboard'; navLogin.href = '#/dashboard'; navLogin.className = 'btn small'; navLogin.onclick = null; }
+                    if (navSignup) { navSignup.textContent = 'Logout'; navSignup.href = '#/'; navSignup.className = 'btn ghost small'; navSignup.onclick = (e) => { e.preventDefault(); clearSession(); showToast('Logged out'); setTimeout(() => { router(); }, 300); }; }
+                    if (ctaLogin) ctaLogin.classList.add('hidden');
+                    if (ctaSignup) ctaSignup.classList.add('hidden');
+                } else {
+                    if (navLogin) { navLogin.textContent = 'Login'; navLogin.href = '#/login'; navLogin.className = 'btn small'; navLogin.onclick = null; }
+                    if (navSignup) { navSignup.textContent = 'Sign up'; navSignup.href = '#/signup'; navSignup.className = 'btn ghost small'; navSignup.onclick = null; }
+                    if (ctaLogin) ctaLogin.classList.remove('hidden');
+                    if (ctaSignup) ctaSignup.classList.remove('hidden');
+                }
+                updateCartCount();
+            }
+
+            // wire cart controls
+            $('clearCartBtn')?.addEventListener('click', () => { clearCart(); });
+            $('checkoutBtn')?.addEventListener('click', () => {
+                const session = getSession();
+                if (!session) {
+                    showToast('Please sign in to checkout');
+                    setTimeout(() => location.hash = '#/login', 300);
+                    return;
+                }
+                const cart = getCart();
+                if (!cart.length) { showToast('Cart is empty'); return; }
+                // create orders for each item
+                const listings = getListings();
+                const orders = getOrders();
+                cart.forEach(id => {
+                    const item = listings.find(l => l.id === id);
+                    if (!item) return;
+                    orders.push({
+                        id: 'O' + Date.now() + Math.floor(Math.random() * 99),
+                        listingId: item.id,
+                        title: item.title,
+                        price: item.price,
+                        buyer: session,
+                        seller: item.seller,
+                        createdAt: new Date().toISOString(),
+                        status: 'Completed (mock)'
+                    });
+                });
+                saveOrders(orders);
+                // remove purchased listings
+                const remaining = listings.filter(l => !cart.includes(l.id));
+                saveListings(remaining);
+                // clear cart
+                saveCart([]);
+                showToast('Checkout complete (mock). Orders created.');
+                // refresh pages
+                renderMarket();
+                renderCart();
+                if (location.hash.startsWith('#/dashboard')) renderOrdersInDashboard();
+            });
+
+            // initial cart count
+            updateCartCount();
+
+            // utility: escape HTML
+            function escapeHtml(s) { if (!s && s !== 0) return ''; return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+
+            // expose for debugging
+            window.__AM = { getUsers, getSession, clearSession, getListings, getCart, getOrders };
+
+        })();
+    </script>
+</body>
+
+</html>

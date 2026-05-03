@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite University SaaS OS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #000);
+            background-size: 400% 400%;
+            animation: bg 10s infinite;
+            color: #fff;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        nav a {
+            margin: 0 10px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            color: #00ffe7
+        }
+
+        /* SECTIONS */
+        section {
+            display: none;
+            padding: 100px 25px;
+            min-height: 100vh;
+        }
+
+        .active {
+            display: block
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 55px
+        }
+
+        .btn {
+            padding: 10px 18px;
+            background: #00ffe7;
+            border: none;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* ADMIN CMS */
+        .cms {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+        }
+
+        /* TABLE */
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #444;
+        }
+
+        /* MODAL */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-box {
+            width: 60%;
+            background: #111;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div><b>ELITE UNIVERSITY SaaS OS</b></div>
+        <div>
+            <a onclick="go('home')">Home</a>
+            <a onclick="go('about')">About</a>
+            <a onclick="go('news')">News CMS</a>
+            <a onclick="go('portal')">Student</a>
+            <a onclick="go('lecturer')">Lecturer</a>
+            <a onclick="go('admin')">Admin CMS</a>
+        </div>
+    </nav>
+
+    <!-- HOME -->
+    <section id="home" class="active">
+        <div class="hero">
+            <h1>Elite University SaaS</h1>
+            <p>Enterprise Academic Management Platform</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">📊 LMS System</div>
+            <div class="card">🧠 AI Academic Flow</div>
+            <div class="card">🏢 SaaS Admin CMS</div>
+            <div class="card">📚 Smart Learning Engine</div>
+        </div>
+    </section>
+
+    <!-- ABOUT (ENTERPRISE TEXT) -->
+    <section id="about">
+        <h1>Enterprise Academic Infrastructure</h1>
+
+        <div class="grid">
+            <div class="card">
+                <h3>MISSION</h3>
+                <p>
+                    To design and deploy a scalable, technology-driven academic ecosystem that integrates modern
+                    learning
+                    methodologies, digital transformation systems, and intelligent data-driven education workflows.
+                    The platform is engineered to enhance institutional efficiency, academic transparency, and global
+                    competitiveness by providing unified access to student management, lecturer operations, and
+                    administrative
+                    governance tools in a centralized SaaS architecture.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>VISION</h3>
+                <p>
+                    To become a globally recognized enterprise-level academic operating system that powers
+                    next-generation
+                    universities through cloud-based infrastructure, AI-assisted learning, and real-time academic
+                    analytics.
+                    Our vision is to eliminate traditional inefficiencies in education systems by building a fully
+                    digital,
+                    intelligent, and scalable university management ecosystem that supports millions of users worldwide.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWS CMS -->
+    <section id="news">
+        <h1>News CMS (Admin Controlled)</h1>
+
+        <div class="cms">
+            <input id="ntitle" placeholder="News Title">
+            <input id="ncontent" placeholder="News Content">
+            <button class="btn" onclick="addNews()">Publish</button>
+        </div>
+
+        <div id="newsList"></div>
+    </section>
+
+    <!-- STUDENT -->
+    <section id="portal">
+        <h1>Student Portal</h1>
+
+        <div class="grid" id="studentView"></div>
+    </section>
+
+    <!-- LECTURER -->
+    <section id="lecturer">
+        <h1>Lecturer Panel</h1>
+
+        <input id="mat" placeholder="Matric">
+        <input id="course" placeholder="Course">
+        <input id="grade" placeholder="Grade">
+        <button class="btn" onclick="addResult()">Upload Result</button>
+
+        <div id="results"></div>
+    </section>
+
+    <!-- ADMIN CMS -->
+    <section id="admin">
+        <h1>Admin CMS Dashboard</h1>
+
+        <div class="cms">
+            <h3>Add Student</h3>
+            <input id="sname" placeholder="Name">
+            <input id="smat" placeholder="Matric">
+            <button class="btn" onclick="addStudent()">Add</button>
+        </div>
+
+        <h3>Students Database</h3>
+        <div id="students"></div>
+    </section>
+
+    <!-- MODAL -->
+    <div class="modal" id="modal">
+        <div class="modal-box">
+            <h2 id="mTitle"></h2>
+            <p id="mBody"></p>
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 Elite University SaaS Platform
+    </footer>
+
+    <script>
+        let students = JSON.parse(localStorage.getItem("students") || "[]");
+        let results = JSON.parse(localStorage.getItem("results") || "[]");
+        let news = JSON.parse(localStorage.getItem("news") || "[]");
+
+        /* NAV */
+        function go(id) {
+            document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+
+            if (id === "admin") loadStudents();
+            if (id === "lecturer") loadResults();
+            if (id === "news") loadNews();
+            if (id === "portal") loadStudentView();
+        }
+
+        /* CMS NEWS */
+        function addNews() {
+            news.push({
+                title: ntitle.value,
+                content: ncontent.value
+            });
+            localStorage.setItem("news", JSON.stringify(news));
+            loadNews();
+        }
+
+        function loadNews() {
+            document.getElementById("newsList").innerHTML =
+                news.map((n, i) =>
+                    `<div class="card" onclick="openNews(${i})">
+      <b>${n.title}</b>
+    </div>`
+                ).join("");
+        }
+
+        function openNews(i) {
+            document.getElementById("modal").style.display = "flex";
+            mTitle.innerText = news[i].title;
+            mBody.innerText = news[i].content;
+        }
+
+        function closeModal() {
+            document.getElementById("modal").style.display = "none";
+        }
+
+        /* STUDENTS */
+        function addStudent() {
+            students.push({ name: sname.value, mat: smat.value });
+            localStorage.setItem("students", JSON.stringify(students));
+            loadStudents();
+        }
+
+        function loadStudents() {
+            studentsDiv = document.getElementById("students");
+            studentsDiv.innerHTML = students.map((s, i) =>
+                `<div class="row">${s.name} - ${s.mat}</div>`
+            ).join("");
+        }
+
+        /* RESULTS */
+        function addResult() {
+            results.push({ mat: mat.value, course: course.value, grade: grade.value });
+            localStorage.setItem("results", JSON.stringify(results));
+            loadResults();
+        }
+
+        function loadResults() {
+            document.getElementById("results").innerHTML =
+                results.map(r =>
+                    `<div class="row">${r.mat} | ${r.course} | ${r.grade}</div>`
+                ).join("");
+        }
+
+        /* STUDENT VIEW */
+        function loadStudentView() {
+            document.getElementById("studentView").innerHTML =
+                results.map(r =>
+                    `<div class="card">${r.course} - ${r.grade}</div>`
+                ).join("");
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,590 @@
+<!-- Save this file as combined.html -->
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Security Services — Demo</title>
+    <style>
+        /* Reset and base */
+        :root {
+            --bg: #f4f7fb;
+            --primary: #0b6ef6;
+            --accent: #0ea5a4;
+            --muted: #6b7280;
+            --card: #ffffff;
+            --shadow: 0 8px 30px rgba(11, 110, 246, 0.08);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+            color: #0f172a;
+            background: linear-gradient(180deg, #eef6ff 0%, #f4f7fb 100%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 36px auto;
+            padding: 20px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo .mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #6b8cff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: var(--shadow)
+        }
+
+        nav ul {
+            display: flex;
+            gap: 18px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        .cta {
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 0;
+            cursor: pointer;
+            font-weight: 700
+        }
+
+        .btn.primary {
+            background: linear-gradient(90deg, var(--primary), #6b8cff);
+            color: white;
+            box-shadow: 0 8px 24px rgba(11, 110, 246, 0.12)
+        }
+
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            color: var(--muted)
+        }
+
+        /* Hero */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 460px;
+            gap: 28px;
+            align-items: center;
+            margin-top: 28px
+        }
+
+        .hero-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow)
+        }
+
+        .hero-left h1 {
+            font-size: 34px;
+            margin: 0 0 12px 0;
+            line-height: 1.05;
+            color: #071033
+        }
+
+        .hero-left p {
+            color: var(--muted);
+            margin: 0 0 18px 0
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px
+        }
+
+        .stat {
+            background: linear-gradient(180deg, rgba(11, 110, 246, 0.06), rgba(11, 110, 246, 0.02));
+            padding: 10px 14px;
+            border-radius: 10px;
+            min-width: 110px;
+            text-align: center
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 18px;
+            color: #071033
+        }
+
+        .stat span {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        /* Right hero image card */
+        .hero-right {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px
+        }
+
+        .hero-right img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: contrast(1.02) saturate(1.05)
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(2, 6, 23, 0.0) 0%, rgba(2, 6, 23, 0.28) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 18px;
+            color: white;
+        }
+
+        .hero-overlay .badge {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 8px
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 22px
+        }
+
+        .feature {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center
+        }
+
+        .feature h4 {
+            margin: 8px 0 4px 0
+        }
+
+        .feature p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        /* About and services */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 22px
+        }
+
+        .card {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: var(--shadow)
+        }
+
+        .services-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .service-item {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        .service-item .icon {
+            width: 56px;
+            height: 56;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #6be0ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800
+        }
+
+        /* Process */
+        .process {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 18px
+        }
+
+        .step {
+            background: linear-gradient(180deg, #fff, #fbfdff);
+            padding: 12px;
+            border-radius: 10px;
+            flex: 1;
+            text-align: center;
+            box-shadow: var(--shadow)
+        }
+
+        .partners {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        .partner {
+            background: linear-gradient(180deg, #fff, #fbfdff);
+            padding: 10px;
+            border-radius: 8px;
+            min-width: 100px;
+            text-align: center;
+            color: var(--muted);
+            box-shadow: var(--shadow)
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted)
+        }
+
+        .newsletter {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        input[type="email"] {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            min-width: 220px
+        }
+
+        @media (max-width:980px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 16px
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .two-col {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media (max-width:560px) {
+            nav ul {
+                display: none
+            }
+
+            .features {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="mark">SS</div>
+                <div>
+                    <div style="font-weight:800">SecureSys</div>
+                    <div style="font-size:12px;color:var(--muted)">Professional Security Services</div>
+                </div>
+            </div>
+            <nav aria-label="Main navigation">
+                <ul>
+                    <li>Home</li>
+                    <li>About Us</li>
+                    <li>Services</li>
+                    <li>Blog</li>
+                    <li>Contact</li>
+                </ul>
+            </nav>
+            <div class="cta">
+                <button class="btn ghost">Get Quote</button>
+                <button class="btn primary">Contact Us</button>
+            </div>
+        </header>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-left hero-card">
+                <h1>Professional Security Services You Can Trust</h1>
+                <p>Reliable surveillance, smart alarms, and 24/7 monitoring for homes and businesses. We combine
+                    experience with the latest technology to keep your property safe.</p>
+
+                <div class="stats" role="list">
+                    <div class="stat" role="listitem"><strong>11</strong><span>Years Experience</span></div>
+                    <div class="stat" role="listitem"><strong>25</strong><span>Expert Members</span></div>
+                    <div class="stat" role="listitem"><strong>100+</strong><span>Projects Completed</span></div>
+                </div>
+
+                <div style="margin-top:18px;display:flex;gap:12px">
+                    <button class="btn primary" id="learnBtn">Learn More</button>
+                    <button class="btn ghost" id="demoBtn">Request Demo</button>
+                </div>
+
+                <div style="margin-top:18px">
+                    <h3 style="margin:0 0 8px 0">Why Choose Us</h3>
+                    <ul style="margin:0;padding-left:18px;color:var(--muted)">
+                        <li>24/7 Support and Monitoring</li>
+                        <li>Industry Certified Technicians</li>
+                        <li>Custom Solutions for Home and Business</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="hero-right">
+                <!-- Replace hero.jpg with your image file -->
+                <img src="hero.jpg" alt="Security cameras and monitoring"
+                    onerror="this.style.filter='grayscale(1)';this.style.opacity='0.9'">
+                <div class="hero-overlay">
+                    <div class="badge">Latest Innovation</div>
+                    <h3 style="margin:0">Monitor the Workplace from Your Phone</h3>
+                    <p style="margin:6px 0 0 0;font-size:13px">Access live feeds, alerts, and recordings anytime,
+                        anywhere.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features" aria-label="Key features">
+            <div class="feature">
+                <div style="font-size:28px">🔒</div>
+                <h4>Innovation</h4>
+                <p>Cutting-edge cameras and AI analytics.</p>
+            </div>
+            <div class="feature">
+                <div style="font-size:28px">✅</div>
+                <h4>High Quality</h4>
+                <p>Durable hardware and professional installation.</p>
+            </div>
+            <div class="feature">
+                <div style="font-size:28px">🛠️</div>
+                <h4>Best Product</h4>
+                <p>Top-tier brands and warranties.</p>
+            </div>
+            <div class="feature">
+                <div style="font-size:28px">⭐</div>
+                <h4>Top Services</h4>
+                <p>Maintenance, monitoring, and support.</p>
+            </div>
+        </section>
+
+        <!-- About and Services -->
+        <section class="two-col">
+            <div class="card">
+                <h3>About Us</h3>
+                <p style="color:var(--muted)">We are a professional security service provider offering reliable and
+                    high-quality solutions for residential and commercial properties. Our team of experts ensures the
+                    safety and protection of your premises using advanced technology and innovative methods.</p>
+                <div style="margin-top:12px" class="services-list">
+                    <div class="service-item">
+                        <div class="icon">C</div>
+                        <div>
+                            <strong>Security Camera</strong>
+                            <div style="color:var(--muted);font-size:13px">High-resolution cameras with night vision.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="icon">F</div>
+                        <div>
+                            <strong>Fire Detection</strong>
+                            <div style="color:var(--muted);font-size:13px">Early-warning smoke and heat sensors.</div>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <div class="icon">S</div>
+                        <div>
+                            <strong>Smart Home</strong>
+                            <div style="color:var(--muted);font-size:13px">Integrated automation and remote control.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Our Working Process</h3>
+                <div class="process" aria-hidden="false">
+                    <div class="step"><strong>Discussion</strong>
+                        <div style="color:var(--muted);font-size:13px">Plan and assess</div>
+                    </div>
+                    <div class="step"><strong>Installation</strong>
+                        <div style="color:var(--muted);font-size:13px">Professional setup</div>
+                    </div>
+                    <div class="step"><strong>Maintenance</strong>
+                        <div style="color:var(--muted);font-size:13px">Ongoing support</div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top:14px">Our Partners</h4>
+                <div class="partners">
+                    <div class="partner">Partner A</div>
+                    <div class="partner">Partner B</div>
+                    <div class="partner">Partner C</div>
+                    <div class="partner">Partner D</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blog and CTA -->
+        <section style="margin-top:22px;display:grid;grid-template-columns:1fr 320px;gap:18px">
+            <div class="card">
+                <h3>Blog & Articles</h3>
+                <article style="margin-top:8px">
+                    <h4 style="margin:0">Security solution</h4>
+                    <p style="color:var(--muted);margin:6px 0 0 0">Best practices for securing your premises.</p>
+                </article>
+                <article style="margin-top:12px">
+                    <h4 style="margin:0">Monitor the workplace</h4>
+                    <p style="color:var(--muted);margin:6px 0 0 0">How mobile monitoring keeps teams safe.</p>
+                </article>
+            </div>
+
+            <aside class="card">
+                <h3>Subscribe to Newsletter</h3>
+                <p style="color:var(--muted);font-size:13px">Get updates on new products and security tips.</p>
+                <div style="margin-top:12px" class="newsletter">
+                    <input type="email" id="emailInput" placeholder="Your email">
+                    <button class="btn primary" id="subBtn">Subscribe</button>
+                </div>
+
+                <div style="margin-top:18px">
+                    <strong>Work Hours</strong>
+                    <div style="color:var(--muted);font-size:13px;margin-top:6px">Mon - Fri: 9:00 AM - 6:00 PM<br>Sat -
+                        Sun: Closed</div>
+                </div>
+            </aside>
+        </section>
+
+        <footer>
+            <div style="font-size:14px">© <span id="year"></span> SecureSys. All rights reserved.</div>
+            <div style="color:var(--muted)">Designed for safety and reliability</div>
+        </footer>
+    </div>
+
+    <script>
+        // Small interactive behaviors
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        document.getElementById('learnBtn').addEventListener('click', function () {
+            window.scrollTo({ top: document.querySelector('.two-col').offsetTop - 20, behavior: 'smooth' });
+        });
+
+        document.getElementById('demoBtn').addEventListener('click', function () {
+            alert('Request demo: we will contact you shortly.');
+        });
+
+        document.getElementById('subBtn').addEventListener('click', function () {
+            const email = document.getElementById('emailInput').value.trim();
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+            // Simulate subscription
+            this.textContent = 'Subscribed';
+            this.disabled = true;
+            setTimeout(() => { this.textContent = 'Subscribe'; this.disabled = false; document.getElementById('emailInput').value = ''; }, 1800);
+        });
+
+        // Simple accessibility: keyboard focus styles
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') document.body.classList.add('show-focus');
+        });
+    </script>
+
+    <!-- PYTHON SERVER
+Copy the block below into server.py to serve this file and a local hero.jpg image.
+Dependencies: pip install flask
+-->
+    <script type="text/plain" id="python-server">
+# server.py
+from flask import Flask, send_from_directory, render_template_string
+import os
+
+app = Flask(__name__, static_folder='.')
+
+@app.route('/')
+def index():
+    # Serve the combined.html file from the same directory
+    return send_from_directory('.', 'combined.html')
+
+@app.route('/hero.jpg')
+def hero():
+    # Serve the hero image if present
+    if os.path.exists('hero.jpg'):
+        return send_from_directory('.', 'hero.jpg')
+    # fallback: return a 1x1 transparent gif if no image
+    from flask import Response
+    gif = b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;'
+    return Response(gif, mimetype='image/gif')
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
+</script>
+</body>
+
+</html>

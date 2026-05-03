@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Dashboard</title>
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(45deg, #12c2e9, #c471ed, #f64f59);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- AUTH STYLES --- */
+        .auth-container {
+            width: 400px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            color: white;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 25px;
+            border: none;
+            background: white;
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* --- DASHBOARD STYLES --- */
+        #dashboard {
+            display: none;
+            /* Hidden by default */
+            width: 90%;
+            max-width: 1000px;
+            height: 80vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            display: none;
+            grid-template-columns: 250px 1fr;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar {
+            padding: 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .main-content {
+            padding: 20px;
+            overflow-y: auto;
+            color: white;
+        }
+
+        .post-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .post-input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN SECTION -->
+    <div id="auth-page" class="auth-container">
+        <h2 id="form-title">Login</h2><br>
+        <div class="input-group"><input type="email" id="email" placeholder="Email"></div>
+        <div class="input-group"><input type="password" id="pass" placeholder="Password"></div>
+        <button class="btn" onclick="handleLogin()">ENTER DASHBOARD</button>
+        <p style="margin-top: 15px; font-size: 0.8rem; cursor: pointer;" onclick="toggleAuth()">Don't have an account?
+            Sign Up</p>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboard">
+        <div class="sidebar">
+            <h2>SocialCloud</h2>
+            <div class="nav-item"><i class="fas fa-home"></i> Feed</div>
+            <div class="nav-item"><i class="fas fa-user"></i> Profile</div>
+            <div class="nav-item"><i class="fas fa-cog"></i> Settings</div>
+            <div class="nav-item" onclick="location.reload()" style="margin-top: 50px; color: #ff6b6b;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </div>
+        </div>
+        <div class="main-content">
+            <h3>Welcome back, User!</h3><br>
+            <div class="post-box">
+                <input type="text" class="post-input" placeholder="What's on your mind?">
+                <button class="btn" style="width: 100px; float: right; margin-top: 10px;">Post</button>
+                <div style="clear: both;"></div>
+            </div>
+            <div id="feed">
+                <!-- Example Post -->
+                <div class="post-box">
+                    <strong>John Doe</strong>
+                    <p style="margin-top:10px;">Building this glassmorphism UI is so satisfying! 🚀</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin() {
+            // Frontend logic to switch views
+            document.getElementById('auth-page').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+        }
+
+        function toggleAuth() {
+            const title = document.getElementById('form-title');
+            title.innerText = title.innerText === "Login" ? "Sign Up" : "Login";
+        }
+    </script>
+</body>
+
+</html>
